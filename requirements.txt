@@ -2,3 +2,10 @@ pymupdf
 sentence-transformers
 chromadb
 python-dotenv
+fastapi
+uvicorn[standard]
+python-multipart
+google-genai
+streamlit
+requests
+pytest
