@@ -4,10 +4,38 @@ import uuid
 import requests
 import streamlit as st
 
+import sys
+import threading
+import time
+
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 
 st.set_page_config(page_title="MediQuery", page_icon="🩺", layout="wide")
 
+@st.cache_resource
+def start_embedded_backend():
+    """On Streamlit Cloud there is one process, so run FastAPI in a background thread."""
+    import uvicorn
+    from backend.main import app
+
+    server = uvicorn.Server(
+        uvicorn.Config(app, host="127.0.0.1", port=8000, log_level="warning")
+    )
+    threading.Thread(target=server.run, daemon=True).start()
+    for _ in range(60):  # wait up to ~30 seconds for startup
+        try:
+            requests.get("http://127.0.0.1:8000/health", timeout=1)
+            return True
+        except requests.RequestException:
+            time.sleep(0.5)
+    return False
+
+
+if os.getenv("EMBEDDED_BACKEND") == "1":
+    start_embedded_backend()
+    
 if "session_id" not in st.session_state:
     st.session_state.session_id = str(uuid.uuid4())
 if "messages" not in st.session_state:
