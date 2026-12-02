@@ -1,0 +1,16 @@
+[
+  {"question": "What is the maximum Room Rent, Boarding and Nursing Expenses covered per day under Inpatient Care?", "type": "answerable", "keywords": ["Room Rent", "1% of the Sum Insured"]},
+  {"question": "What is the waiting period applicable for treatment of a pre-existing disability under this policy?", "type": "answerable", "keywords": ["pre-existing disability", "24 months"]},
+  {"question": "Up to what limit is AYUSH Treatment covered under the policy?", "type": "answerable", "keywords": ["AYUSH", "100% of sum insured"]},
+  {"question": "What is the sub-limit for Cataract Treatment per eye in one policy year?", "type": "answerable", "keywords": ["Cataract", "Rs.40,000"]},
+  {"question": "What co-payment percentage applies to each and every claim under the policy?", "type": "answerable", "keywords": ["Co-payment", "20%"]},
+  {"question": "Which modern treatments are covered up to 50% of the Sum Insured?", "type": "answerable", "keywords": ["Modern Treatment", "Robotic surgeries"]},
+  {"question": "What is the maximum amount reimbursable for Emergency Ground Ambulance charges per hospitalisation?", "type": "answerable", "keywords": ["Ambulance", "Rs.2000"]},
+  {"question": "What are the available Sum Insured options under HDFC ERGO EquiCover Health?", "type": "answerable", "keywords": ["Sum insured", "4 lacs and 5 lacs"]},
+  {"question": "What documents are required to support a reimbursement claim?", "type": "answerable", "keywords": ["Claim form", "Discharge summary"]},
+  {"question": "What is the initial waiting period for any illness (except claims arising due to an accident)?", "type": "answerable", "keywords": ["30 days", "waiting period"]},
+  {"question": "What is the exact annual premium for a 5 lakh Sum Insured policy for a 40-year-old?", "type": "unanswerable"},
+  {"question": "Who is the current CEO of HDFC ERGO General Insurance Company Limited?", "type": "unanswerable"},
+  {"question": "Does this policy cover treatment taken outside India?", "type": "unanswerable"},
+  {"question": "What is the capital of France?", "type": "unanswerable"}
+]
