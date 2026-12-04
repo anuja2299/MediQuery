@@ -1,5 +1,6 @@
 import os
 import fitz  # PyMuPDF
+import pymupdf
 
 
 def extract_pages(pdf_path):

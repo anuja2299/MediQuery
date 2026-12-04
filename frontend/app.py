@@ -10,7 +10,7 @@ import time
 
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-API_URL = os.getenv("API_URL", "http://localhost:8000")
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 st.set_page_config(page_title="MediQuery", page_icon="🩺", layout="wide")
 
@@ -35,7 +35,7 @@ def start_embedded_backend():
 
 if os.getenv("EMBEDDED_BACKEND") == "1":
     start_embedded_backend()
-    
+
 if "session_id" not in st.session_state:
     st.session_state.session_id = str(uuid.uuid4())
 if "messages" not in st.session_state:
@@ -84,7 +84,7 @@ with st.sidebar:
     st.subheader("2. Choose a document")
     docs = get_documents()
     if docs is None:
-        st.error("Backend not reachable.")
+        # st.error("Backend not reachable.")
         docs = []
     choice = st.selectbox("Ask about", ["All documents"] + docs)
 
