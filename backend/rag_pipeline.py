@@ -80,7 +80,7 @@ def _generate(prompt, system=None):
             )
             return (response.text or "").strip()
         except Exception as e:
-            print(f"[LLM error] model={model} {type(e).__name__}: {e}")
+            print(f"[LLM error] model={model} {type(e).__name__}: {e}", flush=True)
             last_error = e
     raise last_error
 
@@ -120,12 +120,13 @@ def build_prompt(question, hits, history):
     return f"{convo}Context passages:\n{context}\n\nQuestion: {question}"
 
 
-def _result(answer, sources=None, refused=False, reason=None, start=0, retrieval_ms=0):
+def _result(answer, sources=None, refused=False, reason=None, start=0, retrieval_ms=0, detail=None):
     return {
         "answer": answer,
         "sources": sources or [],
         "refused": refused,
         "reason": reason,
+        "detail": detail if config.DEBUG else None,
         "timings": {
             "retrieval_ms": retrieval_ms,
             "total_ms": round((time.time() - start) * 1000),
@@ -169,7 +170,7 @@ def answer_question(question, source=None, history=None):
                 hits, best, question_used = hits2, best2, fixed
 
     retrieval_ms = round((time.time() - t0) * 1000)
-    print(f"[retrieval] question={q!r} used={question_used!r} best_score={best:.2f}")
+    print(f"[retrieval] question={q!r} used={question_used!r} best_score={best:.2f}",flush=True)
 
     if not hits or best < config.MIN_SCORE:
         return _result(MESSAGES["not_found"], refused=True, reason="low_relevance",
@@ -181,8 +182,8 @@ def answer_question(question, source=None, history=None):
         answer = _generate(prompt, system=SYSTEM_PROMPT)
     except Exception as e:
         key = "rate_limit" if _is_rate_limit(e) else "llm_error"
-        return _result(MESSAGES[key], refused=True, reason=key,
-                       start=start, retrieval_ms=retrieval_ms)
+        return _result(MESSAGES[key], refused=True, reason=key, start=start,
+                       retrieval_ms=retrieval_ms, detail=f"{type(e).__name__}: {e}")
 
     if not answer or answer.upper().startswith(NOT_FOUND_TOKEN):
         return _result(MESSAGES["not_found"], refused=True, reason="not_in_document",

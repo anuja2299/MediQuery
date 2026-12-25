@@ -136,6 +136,8 @@ if question:
                         "sources": [], "timings": None}
 
         st.markdown(data["answer"])
+        if data.get("detail"):
+            st.code(data["detail"])
         if data.get("sources"):
             show_sources(data["sources"])
         if data.get("timings"):
