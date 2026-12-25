@@ -49,3 +49,19 @@ def process_pdf(pdf_path):
                 "page": page["page"],
             })
     return results
+
+POLICY_KEYWORDS = [
+    "policy", "insured", "insurer", "insurance", "premium", "claim", "coverage",
+    "sum insured", "exclusion", "waiting period", "pre-existing", "hospitalisation",
+    "hospitalization", "cashless", "reimbursement", "deductible", "co-pay", "copay",
+    "benefit", "network hospital", "tpa", "renewal", "grace period", "inpatient",
+    "in-patient", "day care", "maternity", "room rent", "irdai", "member",
+]
+
+
+def looks_like_policy(pdf_path, min_matches=5):
+    """Rough check: does this PDF contain enough insurance/healthcare-policy vocabulary?"""
+    text = " ".join(p["text"] for p in extract_pages(pdf_path)).lower()
+    matched = [k for k in POLICY_KEYWORDS if k in text]
+    print(f"[doc check] {pdf_path}: {len(matched)} keywords matched: {matched}")
+    return len(matched) >= min_matches, matched

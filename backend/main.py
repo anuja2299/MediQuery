@@ -5,14 +5,30 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
 from backend import database
-from backend.document_processor import process_pdf
 from backend.rag_pipeline import answer_question
 from backend.retriever import add_chunks, delete_document, list_documents
+from backend.document_processor import looks_like_policy, process_pdf
+import threading
+
 
 UPLOAD_DIR = "data/uploads"
 MAX_MB = 20
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 database.init_db()
+
+
+SAMPLE_DIR = "sample_documents"
+
+
+def preload_samples():
+    if list_documents() or not os.path.isdir(SAMPLE_DIR):
+        return
+    for f in sorted(os.listdir(SAMPLE_DIR)):
+        if f.lower().endswith(".pdf"):
+            add_chunks(process_pdf(os.path.join(SAMPLE_DIR, f)))
+
+
+threading.Thread(target=preload_samples, daemon=True).start()
 
 app = FastAPI(title="MediQuery API")
 
@@ -31,19 +47,33 @@ def health():
 @app.post("/upload")
 def upload(file: UploadFile = File(...)):
     if not file.filename.lower().endswith(".pdf"):
-        raise HTTPException(400, "Only PDF files are supported.")
+        raise HTTPException(400, "Please upload a PDF file (.pdf).")
     content = file.file.read()
     if len(content) > MAX_MB * 1024 * 1024:
-        raise HTTPException(413, f"File too large (max {MAX_MB} MB).")
+        raise HTTPException(413, f"This file is too large. Please upload a PDF under {MAX_MB} MB.")
 
     name = os.path.basename(file.filename)
     path = os.path.join(UPLOAD_DIR, name)
     with open(path, "wb") as f:
         f.write(content)
 
+    ok, _ = looks_like_policy(path)
+    if not ok:
+        os.remove(path)
+        raise HTTPException(
+            422,
+            "This doesn't look like a health insurance or healthcare policy document, "
+            "so I can't use it. Please upload a policy wording, benefits brochure or "
+            "claims FAQ (a text-based PDF, not a scanned image).",
+        )
+
     chunks = process_pdf(path)
     if not chunks:
-        raise HTTPException(422, "No readable text found. Scanned PDFs are not supported.")
+        os.remove(path)
+        raise HTTPException(
+            422, "I couldn't read any text in this PDF. It may be a scanned image. "
+                 "Please upload a text-based PDF."
+        )
     add_chunks(chunks)
     return {
         "filename": name,
