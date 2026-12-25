@@ -58,7 +58,10 @@ def get_client():
     if _client is None:
         if not config.GEMINI_API_KEY:
             raise RuntimeError("GEMINI_API_KEY is not set")
-        _client = genai.Client(api_key=config.GEMINI_API_KEY)
+        _client = genai.Client(
+            api_key=config.GEMINI_API_KEY,
+            http_options=types.HttpOptions(timeout=45_000),  # 45 seconds, in milliseconds
+        )
     return _client
 
 
